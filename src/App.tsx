@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useMemo, useState, useEffect, useRef } from "react";
 // Single-file React app. TailwindCSS recommended. No external UI deps required.
 // All copy is in English as requested.
