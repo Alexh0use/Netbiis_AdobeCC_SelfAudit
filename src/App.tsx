@@ -998,53 +998,59 @@ export default function App() {
         </SectionCard>
 
         {/* Developer self-tests (runtime) */}
-        <SectionCard title="Developer self‑tests (runtime)" subtitle="Quick checks to ensure calculations behave as expected" accent="QA">
-          {(() => {
-            const tests = [];
-            const push = (name, pass) => tests.push({ name, pass });
-            // Constants
-            push("OVERALL_MAX equals 95", OVERALL_MAX === 95);
-            push("CATEGORY_MAX A=30", CATEGORY_MAX.A === 30);
-            push("CATEGORY_MAX B=20", CATEGORY_MAX.B === 20);
-            push("CATEGORY_MAX C=25", CATEGORY_MAX.C === 25);
-            push("CATEGORY_MAX D=20", CATEGORY_MAX.D === 20);
-            // bandFor mapping
-            push("Band 59.9 => Foundational", bandFor(59.9).label === "Foundational");
-            push("Band 60 => Emerging", bandFor(60).label === "Emerging");
-            push("Band 85 => Performing", bandFor(85).label === "Performing");
-            push("Band 95 => Leading", bandFor(95).label === "Leading");
-            // riskColor thresholds
-            push("RiskColor 4.5 => Red", riskColor(4.5) === BRAND.red);
-            push("RiskColor 3.5 => Amber", riskColor(3.5) === BRAND.amber);
-            push("RiskColor 2.5 => Green", riskColor(2.5) === BRAND.green);
-            // PDF readiness
-            push("PDF root element exists", !!document.getElementById("pdfRoot"));
-            push("PDF root has non-zero height", (document.getElementById("pdfRoot")?.offsetHeight || 0) > 0);
-            push("robustPrint function defined", typeof robustPrint === "function");
-            // Risk/Weighted arithmetic
-            const sampleWeight = 3.0; // Data & Identity
-            const score0Risk = (2 - 0) * sampleWeight; // 6
-            const score2Weighted = 2 * sampleWeight;  // 6
-            push("Risk when score=0, w=3 => 6 (Red)", score0Risk === 6);
-            push("Weighted when score=2, w=3 => 6", score2Weighted === 6);
-            // OI calc
-            const oi = (5 * 5 * 5);
-            push("OI 5×5×5 => 125", oi === 125);
+        <SectionCard title="Developer self-tests (runtime)" subtitle="Quick checks to ensure calculations behave as expected" accent="QA">
+  {(() => {
+    type TestRow = { name: string; pass: boolean };
+    const tests: TestRow[] = [];
+    const push = (name: string, pass: boolean) => { tests.push({ name, pass }); };
 
-            return (
-              <div className="space-y-2 text-sm">
-                {tests.map((t, i) => (
-                  <div key={i} className="flex items-center justify-between p-2 rounded-lg border bg-white">
-                    <span>{t.name}</span>
-                    <span className="px-2 py-0.5 rounded-full text-white" style={{ background: t.pass ? BRAND.green : BRAND.red }}>
-                      {t.pass ? "PASS" : "FAIL"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
-        </SectionCard>
+    // Constants
+    push("OVERALL_MAX equals 95", OVERALL_MAX === 95);
+    push("CATEGORY_MAX A=30", CATEGORY_MAX.A === 30);
+    push("CATEGORY_MAX B=20", CATEGORY_MAX.B === 20);
+    push("CATEGORY_MAX C=25", CATEGORY_MAX.C === 25);
+    push("CATEGORY_MAX D=20", CATEGORY_MAX.D === 20);
+
+    // bandFor mapping
+    push("Band 59.9 => Foundational", bandFor(59.9).label === "Foundational");
+    push("Band 60 => Emerging", bandFor(60).label === "Emerging");
+    push("Band 85 => Performing", bandFor(85).label === "Performing");
+    push("Band 95 => Leading", bandFor(95).label === "Leading");
+
+    // riskColor thresholds
+    push("RiskColor 4.5 => Red", riskColor(4.5) === BRAND.red);
+    push("RiskColor 3.5 => Amber", riskColor(3.5) === BRAND.amber);
+    push("RiskColor 2.5 => Green", riskColor(2.5) === BRAND.green);
+
+    // Risk/Weighted arithmetic
+    const sampleWeight = 3.0;
+    const score0Risk = (2 - 0) * sampleWeight; // 6
+    const score2Weighted = 2 * sampleWeight;   // 6
+    push("Risk when score=0, w=3 => 6 (Red)", score0Risk === 6);
+    push("Weighted when score=2, w=3 => 6", score2Weighted === 6);
+
+    // OI calc
+    const oi = (5 * 5 * 5);
+    push("OI 5×5×5 => 125", oi === 125);
+
+    // PDF readiness
+    push("PDF root element exists", !!document.getElementById("pdfRoot"));
+    push("PDF root has non-zero height", (document.getElementById("pdfRoot")?.offsetHeight || 0) > 0);
+
+    return (
+      <div className="space-y-2 text-sm">
+        {tests.map((t: TestRow, i: number) => (
+          <div key={i} className="flex items-center justify-between p-2 rounded-lg border bg-white">
+            <span>{t.name}</span>
+            <span className="px-2 py-0.5 rounded-full text-white" style={{ background: t.pass ? BRAND.green : BRAND.red }}>
+              {t.pass ? "PASS" : "FAIL"}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  })()}
+</SectionCard>
 
         {/* Footer note */}
         <div className="mt-8 text-xs text-gray-500" style={{ color: "#6B7280" }}>

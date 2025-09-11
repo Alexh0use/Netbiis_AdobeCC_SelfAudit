@@ -4,5 +4,5 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   base: "/Netbiis_AdobeCC_SelfAudit/",
-  build: { outDir: "docs" }
+  build: { outDir: "docs" }   // ← MUY importante para GitHub Pages
 });
