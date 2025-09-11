@@ -1,14 +1,12 @@
 // @ts-nocheck
 import React, { useMemo, useState, useEffect, useRef } from "react";
-// Single-file React app. TailwindCSS recommended. No external UI deps required.
-// All copy is in English as requested.
 
-// --- Brand theme (approx. Netbiis Acceleration Kit look & feel) ---
+// --- Brand theme ------------------------------------------------------------
 const BRAND = {
   primary: "#E6007E", // Magenta
-  ink: "#0B0B0F", // Near-black
-  paper: "#F6F7FB", // Light gray
-  accent: "#FFF14D", // Neon yellow accent
+  ink: "#0B0B0F",     // Near-black
+  paper: "#F6F7FB",   // Light gray
+  accent: "#FFF14D",  // Neon yellow accent
   red: "#DC2626",
   amber: "#F59E0B",
   green: "#10B981",
@@ -28,31 +26,11 @@ const CATEGORIES = [
     name: "Data & Identity",
     weight: WEIGHTS.DataIdentity,
     items: [
-      {
-        id: "A1",
-        label:
-          "Profile deduping across sources (deterministic rules + monthly review)",
-      },
-      {
-        id: "A2",
-        label:
-          "Consent & preferences synced and honored across all journeys",
-      },
-      {
-        id: "A3",
-        label:
-          "Minimum viable data mapped per use case (inputs, owner, freshness)",
-      },
-      {
-        id: "A4",
-        label:
-          "Identity coverage (match‑rate) monitored by channel/platform",
-      },
-      {
-        id: "A5",
-        label:
-          "Data lineage & source‑of‑truth documented and accessible",
-      },
+      { id: "A1", label: "Profile deduping across sources (deterministic rules + monthly review)" },
+      { id: "A2", label: "Consent & preferences synced and honored across all journeys" },
+      { id: "A3", label: "Minimum viable data mapped per use case (inputs, owner, freshness)" },
+      { id: "A4", label: "Identity coverage (match-rate) monitored by channel/platform" },
+      { id: "A5", label: "Data lineage & source-of-truth documented and accessible" },
     ],
   },
   {
@@ -60,31 +38,11 @@ const CATEGORIES = [
     name: "Orchestration & Templates",
     weight: WEIGHTS.OrchestrationTemplates,
     items: [
-      {
-        id: "B1",
-        label:
-          "Standard journey blueprints with documented fallbacks",
-      },
-      {
-        id: "B2",
-        label:
-          "Modular content system (shared blocks for email/SMS/push)",
-      },
-      {
-        id: "B3",
-        label:
-          "Single taxonomy (names, UTM, campaign/offer IDs) enforced",
-      },
-      {
-        id: "B4",
-        label:
-          "Frequency caps & collision rules applied across active campaigns",
-      },
-      {
-        id: "B5",
-        label:
-          "Versioned repository for assets & journeys (e.g., Git/Workfront/Jira)",
-      },
+      { id: "B1", label: "Standard journey blueprints with documented fallbacks" },
+      { id: "B2", label: "Modular content system (shared blocks for email/SMS/push)" },
+      { id: "B3", label: "Single taxonomy (names, UTM, campaign/offer IDs) enforced" },
+      { id: "B4", label: "Frequency caps & collision rules applied across active campaigns" },
+      { id: "B5", label: "Versioned repository for assets & journeys (e.g., Git/Workfront/Jira)" },
     ],
   },
   {
@@ -92,31 +50,11 @@ const CATEGORIES = [
     name: "Deliverability & Quality",
     weight: WEIGHTS.DeliverabilityQuality,
     items: [
-      {
-        id: "C1",
-        label:
-          "SPF/DKIM/DMARC valid and monitored; domain/IP warm‑up documented",
-      },
-      {
-        id: "C2",
-        label:
-          "Seed testing & inbox placement tracked; bounce/complaint policies active",
-      },
-      {
-        id: "C3",
-        label:
-          "Automated preflight (links/UTM/rendering/accessibility/alt‑text)",
-      },
-      {
-        id: "C4",
-        label:
-          "Reputation monitoring (blocklists, IP/domain health) with alerts",
-      },
-      {
-        id: "C5",
-        label:
-          "List hygiene (suppressions/inactives) with SLAs per segment",
-      },
+      { id: "C1", label: "SPF/DKIM/DMARC valid and monitored; domain/IP warm-up documented" },
+      { id: "C2", label: "Seed testing & inbox placement tracked; bounce/complaint policies active" },
+      { id: "C3", label: "Automated preflight (links/UTM/rendering/accessibility/alt-text)" },
+      { id: "C4", label: "Reputation monitoring (blocklists, IP/domain health) with alerts" },
+      { id: "C5", label: "List hygiene (suppressions/inactives) with SLAs per segment" },
     ],
   },
   {
@@ -124,48 +62,22 @@ const CATEGORIES = [
     name: "Measurement & Operations",
     weight: WEIGHTS.MeasurementOperations,
     items: [
-      {
-        id: "D1",
-        label: "Control groups/holdouts for key campaigns",
-      },
-      {
-        id: "D2",
-        label:
-          "Executive scorecard (engagement, conversion, revenue, hours saved)",
-      },
-      {
-        id: "D3",
-        label:
-          "BI integration documented (fields, latencies, pipeline owner)",
-      },
-      {
-        id: "D4",
-        label:
-          "Post‑mortems & learn cards after each sprint, shared teamwide",
-      },
-      {
-        id: "D5",
-        label:
-          "Capacity dashboard (throughput: briefs/week, cycle times, blockers)",
-      },
+      { id: "D1", label: "Control groups/holdouts for key campaigns" },
+      { id: "D2", label: "Executive scorecard (engagement, conversion, revenue, hours saved)" },
+      { id: "D3", label: "BI integration documented (fields, latencies, pipeline owner)" },
+      { id: "D4", label: "Post-mortems & learn cards after each sprint, shared teamwide" },
+      { id: "D5", label: "Capacity dashboard (throughput: briefs/week, cycle times, blockers)" },
     ],
   },
 ];
 
 const CATEGORY_MAX = {
-  A: 5 * 2 * WEIGHTS.DataIdentity, // 30
-  B: 5 * 2 * WEIGHTS.OrchestrationTemplates, // 20
-  C: 5 * 2 * WEIGHTS.DeliverabilityQuality, // 25
-  D: 5 * 2 * WEIGHTS.MeasurementOperations, // 20
+  A: 5 * 2 * WEIGHTS.DataIdentity,            // 30
+  B: 5 * 2 * WEIGHTS.OrchestrationTemplates,  // 20
+  C: 5 * 2 * WEIGHTS.DeliverabilityQuality,   // 25
+  D: 5 * 2 * WEIGHTS.MeasurementOperations,   // 20
 };
 const OVERALL_MAX = Object.values(CATEGORY_MAX).reduce((a, b) => a + b, 0); // 95
-
-// Initial OI candidates
-const DEFAULT_OI = [
-  { id: "OI1", name: "Welcome → Onboarding", impact: 4, ease: 4, ttv: 5 },
-  { id: "OI2", name: "Reactivation", impact: 4, ease: 3, ttv: 4 },
-  { id: "OI3", name: "Cross‑sell / Upsell", impact: 5, ease: 3, ttv: 4 },
-];
 
 // --- Helpers ----------------------------------------------------------------
 const riskColor = (risk) => {
@@ -183,11 +95,11 @@ const bandFor = (pct) => {
 
 const prettyPct = (n) => `${(n || 0).toFixed(1)}%`;
 
-// --- Components -------------------------------------------------------------
+// --- Small UI components ----------------------------------------------------
 const Radio3 = ({ value, onChange, name }) => {
   const options = [
     { v: 0, label: "0 Not in place" },
-    { v: 1, label: "1 Partial / ad‑hoc" },
+    { v: 1, label: "1 Partial / ad-hoc" },
     { v: 2, label: "2 Operational & monitored" },
   ];
   return (
@@ -196,9 +108,7 @@ const Radio3 = ({ value, onChange, name }) => {
         <label
           key={o.v}
           className={`text-sm px-3 py-2 rounded-xl border cursor-pointer select-none shadow-sm ${
-            value === o.v
-              ? "border-transparent text-white"
-              : "border-gray-300 bg-white"
+            value === o.v ? "border-transparent text-white" : "border-gray-300 bg-white"
           }`}
           style={{ background: value === o.v ? BRAND.primary : undefined }}
         >
@@ -219,10 +129,7 @@ const Radio3 = ({ value, onChange, name }) => {
 
 const Progress = ({ value, color }) => (
   <div className="w-full h-3 rounded-full overflow-hidden" style={{ background: "#E5E7EB" }}>
-    <div
-      className="h-3 rounded-full transition-all"
-      style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: color }}
-    />
+    <div className="h-3 rounded-full transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: color }} />
   </div>
 );
 
@@ -230,18 +137,11 @@ const SectionCard = ({ title, subtitle, children, accent }) => (
   <div className="rounded-2xl p-6 shadow-md" style={{ background: "white" }}>
     <div className="flex items-start justify-between mb-4">
       <div>
-        <h3 className="text-xl font-bold" style={{ color: BRAND.ink }}>
-          {title}
-        </h3>
-        {subtitle && (
-          <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
-        )}
+        <h3 className="text-xl font-bold" style={{ color: BRAND.ink }}>{title}</h3>
+        {subtitle && <p className="text-sm text-gray-600 mt-1">{subtitle}</p>}
       </div>
       {accent && (
-        <span
-          className="px-3 py-1 rounded-full text-xs font-medium"
-          style={{ background: BRAND.accent }}
-        >
+        <span className="px-3 py-1 rounded-full text-xs font-medium" style={{ background: BRAND.accent }}>
           {accent}
         </span>
       )}
@@ -250,38 +150,26 @@ const SectionCard = ({ title, subtitle, children, accent }) => (
   </div>
 );
 
+// --- PDF (jsPDF + html2canvas) ---------------------------------------------
 const DownloadPDFButton = ({ targetId }) => {
   const [busy, setBusy] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [viewerOpen, setViewerOpen] = useState(false);
   const iframeRef = useRef(null);
 
-  useEffect(() => {
-    return () => {
-      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-    };
-  }, [downloadUrl]);
+  useEffect(() => () => downloadUrl && URL.revokeObjectURL(downloadUrl), [downloadUrl]);
 
   const openInNewTab = () => {
     try {
       const w = window.open(downloadUrl, "_blank", "noopener,noreferrer");
-      if (!w) {
-        alert("Popup blocked by the browser. Use the Download button or Print from the preview.");
-      }
-    } catch (e) {
-      console.warn("Open in new tab blocked.");
-    }
+      if (!w) alert("Popup blocked by the browser. Use the Download button or Print from the preview.");
+    } catch {}
   };
 
   const handlePrint = () => {
     const frame = iframeRef.current;
     if (!frame) return;
-    try {
-      frame.contentWindow?.focus();
-      frame.contentWindow?.print();
-    } catch (e) {
-      alert("Printing is blocked in this environment. Please download the PDF and print from your viewer.");
-    }
+    try { frame.contentWindow?.focus(); frame.contentWindow?.print(); } catch {}
   };
 
   const handle = async () => {
@@ -292,35 +180,26 @@ const DownloadPDFButton = ({ targetId }) => {
 
       const { jsPDF } = await import("jspdf");
       const html2canvas = (await import("html2canvas")).default;
-      // Ensure jsPDF.html finds html2canvas in sandboxed/preview envs
-      window.html2canvas = html2canvas;
+      window.html2canvas = html2canvas; // make it visible for jsPDF.html
 
       const pdf = new jsPDF("p", "mm", "a4");
       await pdf.html(el, {
         margin: [10, 10, 10, 10],
         autoPaging: "text",
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-          windowWidth: el.scrollWidth,
-        },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", windowWidth: el.scrollWidth },
       });
 
-      // Create blob URL and show inline preview (works even if popups or blob navigation are blocked)
       const blob = pdf.output("blob");
       const url = URL.createObjectURL(blob);
       setDownloadUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return url; });
       setViewerOpen(true);
 
-      // Try background auto-download (may be blocked in Canvas)
+      // Try auto-download (browsers may block)
       try {
         const a = document.createElement("a");
         a.href = url;
         a.download = "Netbiis-Executive-Self-Audit.pdf";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        document.body.appendChild(a); a.click(); a.remove();
       } catch {}
     } catch (e) {
       console.error(e);
@@ -333,12 +212,7 @@ const DownloadPDFButton = ({ targetId }) => {
   return (
     <>
       <div className="flex items-center gap-3">
-        <button
-          onClick={handle}
-          disabled={busy}
-          className="px-4 py-2 rounded-2xl text-white font-medium shadow-md"
-          style={{ background: BRAND.primary }}
-        >
+        <button onClick={handle} disabled={busy} className="px-4 py-2 rounded-2xl text-white font-medium shadow-md" style={{ background: BRAND.primary }}>
           {busy ? "Exporting…" : "Export results as PDF"}
         </button>
       </div>
@@ -350,38 +224,21 @@ const DownloadPDFButton = ({ targetId }) => {
               <div className="p-4 border-b flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold" style={{ background: BRAND.primary }}>N</div>
-                  <div className="font-semibold" style={{ color: BRAND.ink }}>PDF Preview — Netbiis Executive Self‑Audit</div>
+                  <div className="font-semibold" style={{ color: BRAND.ink }}>PDF Preview — Netbiis Executive Self-Audit</div>
                 </div>
                 <div className="flex items-center gap-2">
                   {downloadUrl && (
-                    <a
-                      href={downloadUrl}
-                      download="Netbiis-Executive-Self-Audit.pdf"
-                      className="px-3 py-2 rounded-xl text-sm text-white"
-                      style={{ background: BRAND.primary }}
-                    >
+                    <a href={downloadUrl} download="Netbiis-Executive-Self-Audit.pdf" className="px-3 py-2 rounded-xl text-sm text-white" style={{ background: BRAND.primary }}>
                       Download
                     </a>
                   )}
-                  <button
-                    onClick={openInNewTab}
-                    className="px-3 py-2 rounded-xl text-sm border"
-                    style={{ borderColor: "#E5E7EB", color: BRAND.ink }}
-                  >
+                  <button onClick={openInNewTab} className="px-3 py-2 rounded-xl text-sm border" style={{ borderColor: "#E5E7EB", color: BRAND.ink }}>
                     Open in new tab
                   </button>
-                  <button
-                    onClick={handlePrint}
-                    className="px-3 py-2 rounded-xl text-sm border"
-                    style={{ borderColor: "#E5E7EB", color: BRAND.ink }}
-                  >
+                  <button onClick={handlePrint} className="px-3 py-2 rounded-xl text-sm border" style={{ borderColor: "#E5E7EB", color: BRAND.ink }}>
                     Print
                   </button>
-                  <button
-                    onClick={() => setViewerOpen(false)}
-                    className="px-3 py-2 rounded-xl text-sm border"
-                    style={{ borderColor: "#E5E7EB", color: BRAND.ink }}
-                  >
+                  <button onClick={() => setViewerOpen(false)} className="px-3 py-2 rounded-xl text-sm border" style={{ borderColor: "#E5E7EB", color: BRAND.ink }}>
                     Close
                   </button>
                 </div>
@@ -419,10 +276,10 @@ export default function App() {
     return obj;
   });
 
-  // Opportunity Index entries
-  const [oiRows, setOiRows] = useState(DEFAULT_OI);
+  // Opportunity Index rows (mix of auto + manual). Auto rows have id: "AUTO_<ITEM_ID>" and flag auto: true
+  const [oiRows, setOiRows] = useState([]); // se autogenera desde el heatmap
 
-  // Backlog entries: will be auto-suggested from heatmap.
+  // Backlog (se sugiere desde el heatmap)
   const [backlog, setBacklog] = useState([
     { id: "R1", label: "Red #1", type: "Red", action: "", owner: "", date: "", acceptance: "" },
     { id: "R2", label: "Red #2", type: "Red", action: "", owner: "", date: "", acceptance: "" },
@@ -438,20 +295,20 @@ export default function App() {
     localStorage.setItem("netbiis_audit", JSON.stringify(payload));
   }, [meta, scores, oiRows, backlog]);
 
+  // Restore from localStorage (one time)
   useEffect(() => {
     const saved = localStorage.getItem("netbiis_audit");
-    if (saved) {
-      try {
-        const { meta, scores, oiRows, backlog } = JSON.parse(saved);
-        if (meta) setMeta(meta);
-        if (scores) setScores(scores);
-        if (oiRows) setOiRows(oiRows);
-        if (backlog) setBacklog(backlog);
-      } catch {}
-    }
+    if (!saved) return;
+    try {
+      const { meta: m, scores: s, oiRows: o, backlog: b } = JSON.parse(saved);
+      if (m) setMeta(m);
+      if (s) setScores(s);
+      if (o) setOiRows(o);
+      if (b) setBacklog(b);
+    } catch {}
   }, []);
 
-  // Derived metrics per item
+  // Derived per-item metrics
   const items = useMemo(() => {
     const arr = [];
     for (const cat of CATEGORIES) {
@@ -482,13 +339,11 @@ export default function App() {
   const overallBand = bandFor(overallMaturity);
 
   // Heatmap groups
-  const redItems = items.filter((i) => i.risk >= 4.5).sort((a, b) => b.risk - a.risk);
-  const amberItems = items
-    .filter((i) => i.risk >= 3.0 && i.risk < 4.5)
-    .sort((a, b) => b.risk - a.risk);
+  const redItems   = items.filter((i) => i.risk >= 4.5).sort((a, b) => b.risk - a.risk);
+  const amberItems = items.filter((i) => i.risk >= 3.0 && i.risk < 4.5).sort((a, b) => b.risk - a.risk);
   const greenItems = items.filter((i) => i.risk < 3.0);
 
-  // Auto-suggest backlog whenever risk ordering changes
+  // Auto-suggest 30-day backlog from heatmap
   useEffect(() => {
     const picks = [
       ...redItems.slice(0, 3).map((it, idx) => ({ idx, it, type: "Red" })),
@@ -505,34 +360,59 @@ export default function App() {
         };
       })
     );
-  }, [scores]);
+  }, [scores]); // recalcula cuando cambian los scores
 
-  // OI calculations
+  // ---- Opportunity Index (dynamic from Reds & Ambers) ----------------------
+  // Build auto suggestions (Top 3 Reds + Top 3 Ambers)
+  const buildAutoOI = () => {
+    const selected = [...redItems.slice(0, 3), ...amberItems.slice(0, 3)];
+    return selected.map((it, i) => ({
+      id: `AUTO_${it.id}`,
+      name: `${it.category.name}: ${it.label}`,
+      impact: 3,
+      ease: 3,
+      ttv: 3,
+      auto: true,
+    }));
+  };
+
+  // Merge auto suggestions with existing rows:
+  // - Conserva valores escritos por el usuario en filas AUTO existentes.
+  // - Mantiene todas las filas manuales (auto !== true).
+  useEffect(() => {
+    const autos = buildAutoOI();
+    setOiRows((prev) => {
+      const prevAutoById = {};
+      prev.forEach((r) => { if (r.auto) prevAutoById[r.id] = r; });
+
+      const mergedAuto = autos.map((r) => {
+        const keep = prevAutoById[r.id];
+        return keep ? { ...r, impact: keep.impact, ease: keep.ease, ttv: keep.ttv } : r;
+      });
+
+      const manual = prev.filter((r) => !r.auto);
+      return [...mergedAuto, ...manual];
+    });
+  }, [scores]); // se regenera cuando cambian los focos por los scores
+
+  // OI calc & sorting
   const oiCalc = (row) => ({ ...row, oi: (row.impact || 0) * (row.ease || 0) * (row.ttv || 0) });
   const oiRowsCalc = oiRows.map(oiCalc).sort((a, b) => b.oi - a.oi);
 
   const printRefId = "pdfRoot";
 
-  // --- Robust Print: render selected DOM into a hidden iframe and call print() ---
+  // --- Robust Print via hidden iframe --------------------------------------
   const printViaIframe = (rootEl) => {
     try {
       const iframe = document.createElement("iframe");
-      iframe.style.position = "fixed";
-      iframe.style.right = "0";
-      iframe.style.bottom = "0";
-      iframe.style.width = "0";
-      iframe.style.height = "0";
-      iframe.style.border = "0";
+      iframe.style.position = "fixed"; iframe.style.right = "0"; iframe.style.bottom = "0";
+      iframe.style.width = "0"; iframe.style.height = "0"; iframe.style.border = "0";
       document.body.appendChild(iframe);
 
       const doc = iframe.contentDocument || iframe.contentWindow.document;
       doc.open();
       doc.write("<!doctype html><html><head>");
-      // Copy parent stylesheets into print doc
-      document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
-        doc.write(node.outerHTML);
-      });
-      // Ensure clean white background for print
+      document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => { doc.write(node.outerHTML); });
       doc.write('<style>body{background:#ffffff !important;margin:0;} #printRoot{margin:10mm;} @page{margin:10mm;}</style>');
       doc.write("</head><body>");
       doc.write(`<div id="printRoot">${rootEl.outerHTML}</div>`);
@@ -540,17 +420,9 @@ export default function App() {
       doc.close();
 
       const tryPrint = () => {
-        try {
-          iframe.contentWindow?.focus();
-          iframe.contentWindow?.print();
-        } catch (e) {
-          console.warn("Print call failed", e);
-        } finally {
-          setTimeout(() => document.body.removeChild(iframe), 1500);
-        }
+        try { iframe.contentWindow?.focus(); iframe.contentWindow?.print(); } catch (e) { console.warn("Print failed", e); }
+        finally { setTimeout(() => document.body.removeChild(iframe), 1500); }
       };
-
-      // Some browsers don't fire onload for about:blank iframes; fallback timer
       iframe.onload = () => setTimeout(tryPrint, 200);
       setTimeout(tryPrint, 600);
     } catch (e) {
@@ -558,19 +430,15 @@ export default function App() {
       alert("Printing is blocked in this environment. Please try the PDF export instead.");
     }
   };
-
   const robustPrint = (rootId) => {
     const el = document.getElementById(rootId);
-    if (!el) {
-      alert("Printable root not found.");
-      return;
-    }
+    if (!el) return alert("Printable root not found.");
     printViaIframe(el);
   };
 
   return (
     <div id="pdfRoot" className="min-h-screen" style={{ background: BRAND.paper }}>
-      {/* Runtime-safe color fallbacks to avoid environments that emit `oklch()` */}
+      {/* Tailwind safety (avoid oklch) + print rules */}
       <style>{`
         .text-gray-500{color:#6B7280 !important;}
         .text-gray-600{color:#4B5563 !important;}
@@ -580,25 +448,14 @@ export default function App() {
         .border{border-color:#E5E7EB !important;}
         @media print{body *{visibility:hidden !important;} #pdfRoot, #pdfRoot *{visibility:visible !important;} #pdfRoot{position:absolute;left:0;top:0;background:#ffffff !important;}}
       `}</style>
-      <header
-        className="sticky top-0 z-10 border-b"
-        style={{ background: "white", borderColor: "#E5E7EB" }}
-      >
+
+      <header className="sticky top-0 z-10 border-b" style={{ background: "white", borderColor: "#E5E7EB" }}>
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-bold shadow"
-              style={{ background: BRAND.primary }}
-            >
-              N
-            </div>
+            <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-bold shadow" style={{ background: BRAND.primary }}>N</div>
             <div>
-              <h1 className="text-lg font-bold" style={{ color: BRAND.ink }}>
-                Netbiis — Adobe Campaign Executive Self‑Audit
-              </h1>
-              <p className="text-xs text-gray-600">
-                Score your operations, generate a risk heatmap, and prioritize with the Opportunity Index.
-              </p>
+              <h1 className="text-lg font-bold" style={{ color: BRAND.ink }}>Netbiis — Adobe Campaign Executive Self-Audit</h1>
+              <p className="text-xs text-gray-600">Score your operations, generate a risk heatmap, and prioritize with the Opportunity Index.</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -621,12 +478,12 @@ export default function App() {
           <div className="absolute -right-20 -top-20 w-60 h-60 rounded-full opacity-10" style={{ background: BRAND.primary }} />
           <div className="absolute -left-20 -bottom-24 w-72 h-72 rounded-full opacity-10" style={{ background: BRAND.accent }} />
           <h2 className="text-3xl font-extrabold mb-2" style={{ color: BRAND.ink }}>
-            Executive Self‑Audit — 20 Checks with Scoring, Weights & Heatmap
+            Executive Self-Audit — 20 Checks with Scoring, Weights & Heatmap
           </h2>
           <p className="text-gray-700 max-w-3xl">
-            Each check is scored 0 (Not in place), 1 (Partial / ad‑hoc), or 2 (Operational & monitored). Weights reflect business impact by
+            Each check is scored 0 (Not in place), 1 (Partial / ad-hoc), or 2 (Operational & monitored). Weights reflect business impact by
             capability. Your maturity is based on weighted scores; risks highlight what to fix first. Prioritize use cases using the
-            Opportunity Index (Impact × Ease × Time‑to‑Value), where Time‑to‑Value uses 5 = &lt;30 days.
+            Opportunity Index (Impact × Ease × Time-to-Value), where Time-to-Value uses 5 = &lt;30 days.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className="text-sm px-3 py-1 rounded-full" style={{ background: BRAND.accent }}>
@@ -666,12 +523,7 @@ export default function App() {
         {/* Scoring sections */}
         <div className="grid lg:grid-cols-2 gap-6">
           {CATEGORIES.map((cat, idx) => (
-            <SectionCard
-              key={cat.id}
-              title={`${cat.id}) ${cat.name} (×${cat.weight})`}
-              subtitle="Score each item below"
-              accent={`Section ${idx + 1}`}
-            >
+            <SectionCard key={cat.id} title={`${cat.id}) ${cat.name} (×${cat.weight})`} subtitle="Score each item below" accent={`Section ${idx + 1}`}>
               <div className="space-y-5">
                 {cat.items.map((it) => (
                   <div key={it.id} className="p-4 rounded-2xl border bg-white">
@@ -680,11 +532,7 @@ export default function App() {
                         <div className="text-sm text-gray-500">{it.id}</div>
                         <div className="font-medium" style={{ color: BRAND.ink }}>{it.label}</div>
                       </div>
-                      <Radio3
-                        name={it.id}
-                        value={scores[it.id]}
-                        onChange={(v) => setScores({ ...scores, [it.id]: v })}
-                      />
+                      <Radio3 name={it.id} value={scores[it.id]} onChange={(v) => setScores({ ...scores, [it.id]: v })} />
                     </div>
                     <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
                       <div className="flex items-center gap-2">
@@ -693,10 +541,7 @@ export default function App() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-gray-600">Risk</span>
-                        <span
-                          className="font-semibold px-2 py-0.5 rounded-full text-white"
-                          style={{ background: riskColor((2 - (scores[it.id] || 0)) * cat.weight) }}
-                        >
+                        <span className="font-semibold px-2 py-0.5 rounded-full text-white" style={{ background: riskColor((2 - (scores[it.id] || 0)) * cat.weight) }}>
                           {((2 - (scores[it.id] || 0)) * cat.weight).toFixed(1)}
                         </span>
                       </div>
@@ -716,15 +561,11 @@ export default function App() {
                     <div className="p-4 rounded-2xl bg-gray-50 border">
                       <div className="flex items-center justify-between mb-2">
                         <div className="font-semibold">Category maturity</div>
-                        <div className="text-sm text-gray-600">
-                          Weighted sum {stat.sum.toFixed(1)} / Max {stat.max.toFixed(1)}
-                        </div>
+                        <div className="text-sm text-gray-600">Weighted sum {stat.sum.toFixed(1)} / Max {stat.max.toFixed(1)}</div>
                       </div>
                       <Progress value={stat.maturity} color={band.color} />
                       <div className="mt-2 text-sm">
-                        <span className="font-semibold" style={{ color: band.color }}>
-                          {prettyPct(stat.maturity)} — {band.label}
-                        </span>
+                        <span className="font-semibold" style={{ color: band.color }}>{prettyPct(stat.maturity)} — {band.label}</span>
                       </div>
                     </div>
                   );
@@ -737,22 +578,14 @@ export default function App() {
         {/* Overall results */}
         <div className="grid lg:grid-cols-3 gap-6 mt-6">
           <SectionCard title="Overall Maturity" subtitle="Weighted across the 20 checks" accent="Results">
-            <div className="text-4xl font-extrabold mb-1" style={{ color: BRAND.ink }}>
-              {prettyPct(overallMaturity)}
-            </div>
-            <div className="text-sm text-gray-600 mb-4">
-              Overall weighted sum {overallWeightedSum.toFixed(1)} / Max {OVERALL_MAX}
-            </div>
+            <div className="text-4xl font-extrabold mb-1" style={{ color: BRAND.ink }}>{prettyPct(overallMaturity)}</div>
+            <div className="text-sm text-gray-600 mb-4">Overall weighted sum {overallWeightedSum.toFixed(1)} / Max {OVERALL_MAX}</div>
             <Progress value={overallMaturity} color={overallBand.color} />
-            <div className="mt-2">
-              <span className="px-3 py-1 rounded-full text-xs text-white" style={{ background: overallBand.color }}>
-                {overallBand.label}
-              </span>
-            </div>
+            <div className="mt-2"><span className="px-3 py-1 rounded-full text-xs text-white" style={{ background: overallBand.color }}>{overallBand.label}</span></div>
             <ul className="mt-4 text-sm list-disc pl-4 text-gray-700">
               <li>Foundational: &lt;60% — fix fundamentals before scaling personalization.</li>
               <li>Emerging: 60–79% — stabilize & instrument; pick 2–3 use cases.</li>
-              <li>Performing: 80–90% — accelerate testing & AI‑assist; expand journeys.</li>
+              <li>Performing: 80–90% — accelerate testing & AI-assist; expand journeys.</li>
               <li>Leading: &gt;90% — scale experimentation; optimize governance & cost.</li>
             </ul>
           </SectionCard>
@@ -778,10 +611,7 @@ export default function App() {
                 {[...redItems, ...amberItems].slice(0, 5).map((it) => (
                   <li key={it.id}>
                     <span className="font-medium">{it.id}</span> — {it.label}
-                    <span
-                      className="ml-2 text-xs px-2 py-0.5 rounded-full text-white"
-                      style={{ background: riskColor(it.risk) }}
-                    >
+                    <span className="ml-2 text-xs px-2 py-0.5 rounded-full text-white" style={{ background: riskColor(it.risk) }}>
                       Risk {it.risk.toFixed(1)}
                     </span>
                   </li>
@@ -790,10 +620,10 @@ export default function App() {
             </div>
           </SectionCard>
 
-          <SectionCard title="Per‑Category Maturity" subtitle="Quick comparison">
+          <SectionCard title="Per-Category Maturity" subtitle="Quick comparison">
             <div className="space-y-3">
               {categoryStats.map((s) => (
-                <div key={s.id} className="">
+                <div key={s.id}>
                   <div className="flex items-center justify-between mb-1">
                     <div className="font-medium">{s.id}) {s.name}</div>
                     <div className="text-sm text-gray-600">{prettyPct(s.maturity)}</div>
@@ -832,10 +662,7 @@ export default function App() {
                     <td className="py-2 pr-3">{it.score}</td>
                     <td className="py-2 pr-3">×{it.category.weight}</td>
                     <td className="py-2 pr-3">
-                      <span
-                        className="px-2 py-0.5 rounded-full text-white"
-                        style={{ background: riskColor(it.risk) }}
-                      >
+                      <span className="px-2 py-0.5 rounded-full text-white" style={{ background: riskColor(it.risk) }}>
                         {it.risk.toFixed(1)}
                       </span>
                     </td>
@@ -846,25 +673,26 @@ export default function App() {
           </div>
         </SectionCard>
 
-        {/* Opportunity Index */}
+        {/* Opportunity Index (dynamic) */}
         <SectionCard
           title="Opportunity Index — Where ROI comes fastest"
-          subtitle="Rate each candidate use case on Impact × Ease × Time‑to‑Value (5 = &lt;30 days). Prioritize OI ≥ 60."
+          subtitle="Auto-generated from Red and Amber items (Top 3 + Top 3). Rate each on Impact × Ease × Time-to-Value (5 = <30 days). Prioritize OI ≥ 60."
           accent="Prioritization"
         >
-          <div className="mb-3">
+          <div className="mb-3 flex items-center gap-3 text-sm">
             <button
               className="px-3 py-2 rounded-xl text-white text-sm shadow"
               style={{ background: BRAND.primary }}
               onClick={() =>
                 setOiRows((rows) => [
                   ...rows,
-                  { id: `OI${rows.length + 1}`, name: "New use case", impact: 3, ease: 3, ttv: 3 },
+                  { id: `MANUAL_${rows.length + 1}`, name: "New use case", impact: 3, ease: 3, ttv: 3, auto: false },
                 ])
               }
             >
               + Add use case
             </button>
+            <span className="text-gray-600">Rows labeled from the Heatmap are refreshed when scores change; manual rows stay untouched.</span>
           </div>
 
           <div className="overflow-x-auto">
@@ -874,7 +702,7 @@ export default function App() {
                   <th className="py-2 pr-3">Use case</th>
                   <th className="py-2 pr-3">Impact (1–5)</th>
                   <th className="py-2 pr-3">Ease (1–5)</th>
-                  <th className="py-2 pr-3">Time‑to‑Value (1–5)</th>
+                  <th className="py-2 pr-3">Time-to-Value (1–5)</th>
                   <th className="py-2 pr-3">OI (I×E×T)</th>
                 </tr>
               </thead>
@@ -889,6 +717,7 @@ export default function App() {
                           setOiRows((rows) => rows.map((x) => (x.id === r.id ? { ...x, name: e.target.value } : x)))
                         }
                       />
+                      {r.auto && <div className="text-xs mt-1 text-gray-500">From Heatmap</div>}
                     </td>
                     {["impact", "ease", "ttv"].map((k) => (
                       <td key={k} className="py-2 pr-3">
@@ -907,11 +736,8 @@ export default function App() {
                       </td>
                     ))}
                     <td className="py-2 pr-3">
-                      <span
-                        className="px-2 py-0.5 rounded-full text-white"
-                        style={{ background: r.oi >= 60 ? BRAND.green : BRAND.amber }}
-                      >
-                        {r.oi}
+                      <span className="px-2 py-0.5 rounded-full text-white" style={{ background: (r.oi || 0) >= 60 ? BRAND.green : BRAND.amber }}>
+                        {r.oi || 0}
                       </span>
                     </td>
                   </tr>
@@ -925,14 +751,14 @@ export default function App() {
             <ul className="list-disc pl-5">
               <li>Welcome → Onboarding</li>
               <li>Reactivation</li>
-              <li>Cross‑sell / Upsell</li>
+              <li>Cross-sell / Upsell</li>
             </ul>
           </div>
         </SectionCard>
 
-        {/* 30‑Day Backlog */}
+        {/* 30-Day Backlog */}
         <SectionCard
-          title="30‑Day Backlog — Action plan"
+          title="30-Day Backlog — Action plan"
           subtitle="Pick 3 Reds to eliminate and 3 Ambers to stabilize. Assign owner, date, and acceptance criteria."
           accent="Backlog"
         >
@@ -940,9 +766,7 @@ export default function App() {
             {backlog.map((b) => (
               <div key={b.id} className="p-4 rounded-2xl border bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="text-sm font-semibold">
-                    {b.label}
-                  </div>
+                  <div className="text-sm font-semibold">{b.label}</div>
                   <span className="text-xs px-2 py-0.5 rounded-full text-white" style={{ background: b.type === "Red" ? BRAND.red : BRAND.amber }}>
                     {b.type}
                   </span>
@@ -953,9 +777,7 @@ export default function App() {
                     <input
                       className="px-2 py-1 rounded-lg border"
                       value={b.action}
-                      onChange={(e) =>
-                        setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, action: e.target.value } : x)))
-                      }
+                      onChange={(e) => setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, action: e.target.value } : x)))}
                     />
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -964,9 +786,7 @@ export default function App() {
                       <input
                         className="px-2 py-1 rounded-lg border"
                         value={b.owner}
-                        onChange={(e) =>
-                          setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, owner: e.target.value } : x)))
-                        }
+                        onChange={(e) => setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, owner: e.target.value } : x)))}
                       />
                     </label>
                     <label className="flex flex-col">
@@ -975,9 +795,7 @@ export default function App() {
                         type="date"
                         className="px-2 py-1 rounded-lg border"
                         value={b.date}
-                        onChange={(e) =>
-                          setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, date: e.target.value } : x)))
-                        }
+                        onChange={(e) => setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, date: e.target.value } : x)))}
                       />
                     </label>
                   </div>
@@ -987,9 +805,7 @@ export default function App() {
                       rows={3}
                       className="px-2 py-1 rounded-lg border"
                       value={b.acceptance}
-                      onChange={(e) =>
-                        setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, acceptance: e.target.value } : x)))
-                      }
+                      onChange={(e) => setBacklog((rows) => rows.map((x) => (x.id === b.id ? { ...x, acceptance: e.target.value } : x)))}
                     />
                   </label>
                 </div>
@@ -998,70 +814,18 @@ export default function App() {
           </div>
         </SectionCard>
 
-        {/* Developer self-tests (runtime) */}
-        <SectionCard title="Developer self-tests (runtime)" subtitle="Quick checks to ensure calculations behave as expected" accent="QA">
-  {(() => {
-    type TestRow = { name: string; pass: boolean };
-    const tests: TestRow[] = [];
-    const push = (name: string, pass: boolean) => { tests.push({ name, pass }); };
-
-    // Constants
-    push("OVERALL_MAX equals 95", OVERALL_MAX === 95);
-    push("CATEGORY_MAX A=30", CATEGORY_MAX.A === 30);
-    push("CATEGORY_MAX B=20", CATEGORY_MAX.B === 20);
-    push("CATEGORY_MAX C=25", CATEGORY_MAX.C === 25);
-    push("CATEGORY_MAX D=20", CATEGORY_MAX.D === 20);
-
-    // bandFor mapping
-    push("Band 59.9 => Foundational", bandFor(59.9).label === "Foundational");
-    push("Band 60 => Emerging", bandFor(60).label === "Emerging");
-    push("Band 85 => Performing", bandFor(85).label === "Performing");
-    push("Band 95 => Leading", bandFor(95).label === "Leading");
-
-    // riskColor thresholds
-    push("RiskColor 4.5 => Red", riskColor(4.5) === BRAND.red);
-    push("RiskColor 3.5 => Amber", riskColor(3.5) === BRAND.amber);
-    push("RiskColor 2.5 => Green", riskColor(2.5) === BRAND.green);
-
-    // Risk/Weighted arithmetic
-    const sampleWeight = 3.0;
-    const score0Risk = (2 - 0) * sampleWeight; // 6
-    const score2Weighted = 2 * sampleWeight;   // 6
-    push("Risk when score=0, w=3 => 6 (Red)", score0Risk === 6);
-    push("Weighted when score=2, w=3 => 6", score2Weighted === 6);
-
-    // OI calc
-    const oi = (5 * 5 * 5);
-    push("OI 5×5×5 => 125", oi === 125);
-
-    // PDF readiness
-    push("PDF root element exists", !!document.getElementById("pdfRoot"));
-    push("PDF root has non-zero height", (document.getElementById("pdfRoot")?.offsetHeight || 0) > 0);
-
-    return (
-      <div className="space-y-2 text-sm">
-        {tests.map((t: TestRow, i: number) => (
-          <div key={i} className="flex items-center justify-between p-2 rounded-lg border bg-white">
-            <span>{t.name}</span>
-            <span className="px-2 py-0.5 rounded-full text-white" style={{ background: t.pass ? BRAND.green : BRAND.red }}>
-              {t.pass ? "PASS" : "FAIL"}
-            </span>
-          </div>
-        ))}
-      </div>
-    );
-  })()}
-</SectionCard>
-
         {/* Footer note */}
         <div className="mt-8 text-xs text-gray-500" style={{ color: "#6B7280" }}>
           <p>
-            This tool is inspired by Netbiis' Adobe Campaign Acceleration Kit (Section 6). Formulas: Weighted = Score × Weight; Risk = (2 − Score) × Weight. Maturity bands as shown in the kit. Opportunity Index threshold suggested at ≥ 60.
+            This tool is inspired by Netbiis' Adobe Campaign Acceleration Kit (Section 6). Formulas: Weighted = Score × Weight; Risk = (2 − Score) × Weight. 
+            Maturity bands as shown in the kit. Opportunity Index threshold suggested at ≥ 60.
           </p>
         </div>
       </main>
 
-      <footer className="py-10 text-center text-xs text-gray-500">© {new Date().getFullYear()} Netbiis — Executive Self‑Audit Calculator</footer>
+      <footer className="py-10 text-center text-xs text-gray-500">
+        © {new Date().getFullYear()} Netbiis — Executive Self-Audit Calculator
+      </footer>
     </div>
   );
 }
